@@ -1,0 +1,586 @@
+{
+  "datasets": [
+    {
+      "name": "yearly_comparison",
+      "displayName": "Yearly Revenue Comparison",
+      "queryLines": [
+        "SELECT\n",
+        "  ANO,\n",
+        "  SUM(faturamento_total) as faturamento_total,\n",
+        "  SUM(quantidade_transacoes) as quantidade_transacoes\n",
+        "FROM\n",
+        "  workspace.lakeview_sales.vendas_gold_kpi\n",
+        "GROUP BY\n",
+        "  ANO\n",
+        "ORDER BY\n",
+        "  ANO"
+      ]
+    },
+    {
+      "name": "detailed_kpi",
+      "displayName": "Detailed KPI Data",
+      "queryLines": [
+        "SELECT\n",
+        "  ANO,\n",
+        "  MES,\n",
+        "  TIPO_PGTO,\n",
+        "  faturamento_total,\n",
+        "  ticket_medio,\n",
+        "  quantidade_transacoes\n",
+        "FROM\n",
+        "  workspace.lakeview_sales.vendas_gold_kpi\n",
+        "ORDER BY\n",
+        "  ANO DESC,\n",
+        "  CASE MES\n",
+        "    WHEN 'Janeiro' THEN 1\n",
+        "    WHEN 'Fevereiro' THEN 2\n",
+        "    WHEN 'Março' THEN 3\n",
+        "    WHEN 'Abril' THEN 4\n",
+        "    WHEN 'Maio' THEN 5\n",
+        "    WHEN 'Junho' THEN 6\n",
+        "    WHEN 'Julho' THEN 7\n",
+        "    WHEN 'Agosto' THEN 8\n",
+        "    WHEN 'Setembro' THEN 9\n",
+        "    WHEN 'Outubro' THEN 10\n",
+        "    WHEN 'Novembro' THEN 11\n",
+        "    WHEN 'Dezembro' THEN 12\n",
+        "  END DESC"
+      ]
+    },
+    {
+      "name": "kpi_summary",
+      "displayName": "KPI Summary",
+      "queryLines": [
+        "SELECT\n",
+        "  SUM(faturamento_total) as total_revenue,\n",
+        "  AVG(ticket_medio) as avg_ticket,\n",
+        "  SUM(quantidade_transacoes) as total_transactions\n",
+        "FROM\n",
+        "  workspace.lakeview_sales.vendas_gold_kpi"
+      ]
+    },
+    {
+      "name": "payment_type",
+      "displayName": "Revenue by Payment Type",
+      "queryLines": [
+        "SELECT\n",
+        "  TIPO_PGTO,\n",
+        "  SUM(faturamento_total) as faturamento_total,\n",
+        "  SUM(quantidade_transacoes) as quantidade_transacoes,\n",
+        "  AVG(ticket_medio) as ticket_medio\n",
+        "FROM\n",
+        "  workspace.lakeview_sales.vendas_gold_kpi\n",
+        "GROUP BY\n",
+        "  TIPO_PGTO\n",
+        "ORDER BY\n",
+        "  faturamento_total DESC"
+      ]
+    },
+    {
+      "name": "monthly_trend",
+      "displayName": "Monthly Revenue Trend",
+      "queryLines": [
+        "SELECT\n",
+        "  ANO,\n",
+        "  MES,\n",
+        "  CASE MES\n",
+        "    WHEN 'Janeiro' THEN 1\n",
+        "    WHEN 'Fevereiro' THEN 2\n",
+        "    WHEN 'Março' THEN 3\n",
+        "    WHEN 'Abril' THEN 4\n",
+        "    WHEN 'Maio' THEN 5\n",
+        "    WHEN 'Junho' THEN 6\n",
+        "    WHEN 'Julho' THEN 7\n",
+        "    WHEN 'Agosto' THEN 8\n",
+        "    WHEN 'Setembro' THEN 9\n",
+        "    WHEN 'Outubro' THEN 10\n",
+        "    WHEN 'Novembro' THEN 11\n",
+        "    WHEN 'Dezembro' THEN 12\n",
+        "  END as mes_num,\n",
+        "  SUM(faturamento_total) as faturamento_total,\n",
+        "  SUM(quantidade_transacoes) as quantidade_transacoes\n",
+        "FROM\n",
+        "  workspace.lakeview_sales.vendas_gold_kpi\n",
+        "GROUP BY\n",
+        "  ANO,\n",
+        "  MES\n",
+        "ORDER BY\n",
+        "  ANO,\n",
+        "  mes_num"
+      ],
+      "columns": [
+        {
+          "displayName": "month_label",
+          "description": "",
+          "expression": "CONCAT(LPAD(CAST(`mes_num` AS STRING), 2, '0'), ' - ', `MES`)"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "3c73048f",
+      "displayName": "Page 1",
+      "layout": [
+        {
+          "widget": {
+            "name": "revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "sum(total_revenue)",
+                      "expression": "SUM(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total Revenue",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_revenue)"
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#E28E1F"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ticket",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "sum(avg_ticket)",
+                      "expression": "SUM(`avg_ticket`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Average Ticket",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(avg_ticket)"
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#7FC122"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "transactions",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "sum(total_transactions)",
+                      "expression": "SUM(`total_transactions`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total Transactions",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_transactions)"
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#245390"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "yearly",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "yearly_comparison",
+                  "fields": [
+                    {
+                      "name": "sum(faturamento_total)",
+                      "expression": "SUM(`faturamento_total`)"
+                    },
+                    {
+                      "name": "ANO",
+                      "expression": "`ANO`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Yearly Revenue",
+                "showTitle": true
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(faturamento_total)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Annual Revenue"
+                },
+                "color": {
+                  "fieldName": "ANO",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#FFFFFF"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "payment",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "payment_type",
+                  "fields": [
+                    {
+                      "name": "sum(faturamento_total)",
+                      "expression": "SUM(`faturamento_total`)"
+                    },
+                    {
+                      "name": "TIPO_PGTO",
+                      "expression": "`TIPO_PGTO`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Revenue by Payment Type",
+                "showTitle": true
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(faturamento_total)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Annual Revenue"
+                },
+                "color": {
+                  "fieldName": "TIPO_PGTO",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#FFFFFF"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly_trend",
+                  "fields": [
+                    {
+                      "name": "month_label",
+                      "expression": "`month_label`"
+                    },
+                    {
+                      "name": "sum(faturamento_total)",
+                      "expression": "SUM(`faturamento_total`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Monthly Revenue Trend",
+                "showTitle": true
+              },
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 6
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 2
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 3
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 4
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 5
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 6
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 7
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 8
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 9
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 10
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "month_label",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(faturamento_total)",
+                  "displayName": "Annual Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#E9EDFC"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "detailed_kpi",
+                  "fields": [
+                    {
+                      "name": "ANO",
+                      "expression": "`ANO`"
+                    },
+                    {
+                      "name": "MES",
+                      "expression": "`MES`"
+                    },
+                    {
+                      "name": "TIPO_PGTO",
+                      "expression": "`TIPO_PGTO`"
+                    },
+                    {
+                      "name": "faturamento_total",
+                      "expression": "`faturamento_total`"
+                    },
+                    {
+                      "name": "ticket_medio",
+                      "expression": "`ticket_medio`"
+                    },
+                    {
+                      "name": "quantidade_transacoes",
+                      "expression": "`quantidade_transacoes`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Detailed Sales Data",
+                "showTitle": true,
+                "headerAlignment": "left",
+                "showDescription": false
+              },
+              "style": {
+                "fontColor": {
+                  "light": "#1B1352"
+                }
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "ANO",
+                    "useForSearch": true,
+                    "displayName": "Ano"
+                  },
+                  {
+                    "fieldName": "MES",
+                    "displayName": "Mês"
+                  },
+                  {
+                    "fieldName": "TIPO_PGTO",
+                    "useForSearch": false,
+                    "displayName": "Tipo Pgto"
+                  },
+                  {
+                    "fieldName": "faturamento_total",
+                    "displayName": "Total (R$)"
+                  },
+                  {
+                    "fieldName": "ticket_medio",
+                    "displayName": "Ticket Médio"
+                  },
+                  {
+                    "fieldName": "quantidade_transacoes",
+                    "displayName": "Nr Transação"
+                  }
+                ]
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#F0FAFF"
+              },
+              "widgetBorderColor": {
+                "light": "#3D7418"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
